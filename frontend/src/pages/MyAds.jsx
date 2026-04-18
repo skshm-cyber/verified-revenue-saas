@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Eye, Calendar, TrendingUp, DollarSign, XCircle, Clock, CheckCircle } from 'lucide-react';
 
 export default function MyAds() {
@@ -16,11 +16,7 @@ export default function MyAds() {
     const apiBase = import.meta.env.VITE_API_BASE || 'http://localhost:8000/api';
     const backendUrl = apiBase.replace('/api', '');
 
-    useEffect(() => {
-        fetchMyAds();
-    }, []);
-
-    const fetchMyAds = async () => {
+    const fetchMyAds = useCallback(async () => {
         const token = localStorage.getItem('authToken');
         try {
             const res = await fetch(`${apiBase}/revenue/ads/my/`, {
@@ -36,7 +32,11 @@ export default function MyAds() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [apiBase]);
+
+    useEffect(() => {
+        fetchMyAds();
+    }, [fetchMyAds]);
 
     const handleCancelAd = async (adId) => {
         if (!confirm('Are you sure you want to cancel this ad?')) return;

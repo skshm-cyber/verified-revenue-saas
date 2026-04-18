@@ -6,7 +6,7 @@ async function request(path, opts = {}){
     ...opts,
   });
   const text = await res.text();
-  try{ return JSON.parse(text); } catch(e){ return text; }
+  try{ return JSON.parse(text); } catch { return text; }
 }
 
 export async function login(username, password){

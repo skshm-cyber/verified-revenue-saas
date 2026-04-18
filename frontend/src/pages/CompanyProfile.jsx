@@ -9,13 +9,9 @@ export default function CompanyProfile() {
     const navigate = useNavigate();
     const [company, setCompany] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [isOwner, setIsOwner] = useState(false);
+    const [_isOwner, setIsOwner] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
-    const [refreshLoading, setRefreshLoading] = useState(false);
-    const [deleteLoading, setDeleteLoading] = useState(false);
     const [showEmbedModal, setShowEmbedModal] = useState(false);
-    const [showShareModal, setShowShareModal] = useState(false);
     const [otherCompanies, setOtherCompanies] = useState([]);
     const [companyRank, setCompanyRank] = useState(null);
     const [currentUser, setCurrentUser] = useState(null); // Store the logged-in user's info

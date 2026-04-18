@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { ExternalLink, Calendar, Plus } from 'lucide-react';
 
 export default function AdSlot({ slotId, status, adData, onBookClick, price }) {
@@ -8,7 +7,7 @@ export default function AdSlot({ slotId, status, adData, onBookClick, price }) {
     const apiBase = import.meta.env.VITE_API_BASE || 'http://localhost:8000/api';
     const backendUrl = apiBase.replace('/api', '');
 
-    const handleAdClick = async (e) => {
+    const handleAdClick = async () => {
         if (!isBooked || !adData) return;
 
         // Track click
