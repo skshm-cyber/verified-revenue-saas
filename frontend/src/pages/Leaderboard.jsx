@@ -36,12 +36,13 @@ export default function TrustMRRLeaderboard() {
   // Ad System State
   const [adSlots, setAdSlots] = useState({});
   const [adBookingState, setAdBookingState] = useState({ isOpen: false, slotId: null });
+  const apiBase = import.meta.env.VITE_API_BASE || 'http://localhost:8000/api';
+  const backendUrl = apiBase.replace('/api', '');
 
   useEffect(() => {
     const fetchAdSlots = async () => {
       try {
-        const base = import.meta.env.VITE_API_BASE || 'http://localhost:8000/api';
-        const res = await fetch(`${base}/revenue/ads/slots/`);
+        const res = await fetch(`${apiBase}/revenue/ads/slots/`);
         if (res.ok) {
           const data = await res.json();
           setAdSlots(data);
@@ -63,8 +64,6 @@ export default function TrustMRRLeaderboard() {
 
   const handleAdBookingSubmit = async (formData) => {
     const token = localStorage.getItem('authToken');
-    const base = import.meta.env.VITE_API_BASE || 'http://localhost:8000/api';
-
     const payload = new FormData();
     Object.keys(formData).forEach(key => {
       if (formData[key] !== null) {
@@ -72,7 +71,7 @@ export default function TrustMRRLeaderboard() {
       }
     });
 
-    const res = await fetch(`${base}/revenue/ads/book/`, {
+    const res = await fetch(`${apiBase}/revenue/ads/book/`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`
@@ -82,12 +81,12 @@ export default function TrustMRRLeaderboard() {
 
     if (!res.ok) {
       const err = await res.json();
-      throw new Error(err.error || Array.isArray(err) ? err[0] : "Booking failed");
+      throw new Error(err.error || (Array.isArray(err) ? err[0] : "Booking failed"));
     }
 
     showMessage('success', 'Ad booked successfully! It is now live.');
     // Refresh ads
-    const slotsRes = await fetch(`${base}/revenue/ads/slots/`);
+    const slotsRes = await fetch(`${apiBase}/revenue/ads/slots/`);
     if (slotsRes.ok) setAdSlots(await slotsRes.json());
   };
 

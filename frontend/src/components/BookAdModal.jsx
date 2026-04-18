@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { X, Upload, Eye, Calendar as CalendarIcon } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { X, Upload, Eye } from 'lucide-react';
 
 export default function BookAdModal({ isOpen, onClose, slotId, onBook }) {
     const [formData, setFormData] = useState({
@@ -14,10 +14,8 @@ export default function BookAdModal({ isOpen, onClose, slotId, onBook }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [nextAvailableDate, setNextAvailableDate] = useState(null);
-    const [showDatePicker, setShowDatePicker] = useState(false);
+    const [showPreview, setShowPreview] = useState(false);
     const [priceInfo, setPriceInfo] = useState({ total_price: 5000, final_weekly_rate: 5000, applied_discounts: {} });
-
-    const PRICE_PER_WEEK = 5000; // Fallback
 
     useEffect(() => {
         // Fetch dynamic price
@@ -43,16 +41,7 @@ export default function BookAdModal({ isOpen, onClose, slotId, onBook }) {
         if (isOpen) fetchPrice();
     }, [formData.duration, formData.customStartDate, slotId, isOpen]);
 
-    const totalPrice = priceInfo.total_price;
-
-    if (!isOpen) return null;
-    useEffect(() => {
-        if (isOpen && slotId) {
-            fetchNextAvailableDate();
-        }
-    }, [isOpen, slotId]);
-
-    const fetchNextAvailableDate = async () => {
+    const fetchNextAvailableDate = useCallback(async () => {
         try {
             const base = import.meta.env.VITE_API_BASE || 'http://localhost:8000/api';
             const res = await fetch(`${base}/revenue/ads/calendar/`);
@@ -66,7 +55,15 @@ export default function BookAdModal({ isOpen, onClose, slotId, onBook }) {
         } catch (err) {
             console.error('Failed to fetch availability:', err);
         }
-    };
+    }, [slotId]);
+
+    useEffect(() => {
+        if (isOpen && slotId) {
+            fetchNextAvailableDate();
+        }
+    }, [isOpen, slotId, fetchNextAvailableDate]);
+
+    const totalPrice = priceInfo.total_price;
 
     if (!isOpen) return null;
 
